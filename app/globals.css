@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-plex-mono);
+}
+
+@theme {
+  /* Navy workspace. */
+  --color-ink: #0c1120;
+  --color-ink-raised: #121829;
+  --color-ink-card: #161d31;
+  --color-ink-sunk: #0a0e1a;
+  --color-rule: #222b42;
+  --color-rule-strong: #2f3a57;
+  --color-paper: #e7eaf3;
+  --color-paper-dim: #a2aac0;
+  --color-paper-faint: #677190;
+
+  /* Indigo accent: actions, focus, the next to-do. */
+  --color-accent: #6366f1;
+  --color-accent-strong: #7577ff;
+  --color-accent-soft: #a5a8ff;
+  --color-accent-ink: #ffffff;
+
+  /* Priority scale. */
+  --color-urgent: #f87171;
+  --color-high: #f5a524;
+  --color-medium: #60a5fa;
+  --color-low: #8b93a8;
+
+  --color-ok: #34d399;
+  --color-warn: #f5b74e;
+  --color-danger: #f87171;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-ink text-paper;
+  font-feature-settings: "cv11";
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-accent) 35%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@utility field {
+  @apply w-full rounded-md border border-rule bg-ink-sunk px-3 py-2 text-sm text-paper placeholder:text-paper-faint focus:border-accent focus:outline-none;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-md px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40;
+}
+
+@utility btn-primary {
+  @apply btn bg-accent text-accent-ink shadow-[0_0_0_1px_rgb(255_255_255/0.08)_inset] hover:bg-accent-strong;
+}
+
+@utility btn-ghost {
+  @apply btn text-paper-dim hover:bg-ink-raised hover:text-paper;
+}
+
+@utility btn-danger {
+  @apply btn text-paper-faint hover:bg-danger/10 hover:text-danger;
+}
+
+@utility btn-outline {
+  @apply btn border border-rule-strong bg-ink-raised text-paper-dim hover:border-paper-faint hover:text-paper;
+}
+
+@utility panel {
+  @apply rounded-xl border border-rule bg-ink-raised;
+}
+
+@utility btn-sm {
+  @apply px-2 py-0.5 text-xs;
+}
+
+kbd {
+  @apply rounded-[3px] border border-rule-strong border-b-2 px-1 font-mono text-[11px] leading-4 text-paper-dim;
+}
+
+@keyframes krono-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes krono-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
