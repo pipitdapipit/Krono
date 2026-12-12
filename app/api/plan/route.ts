@@ -4,6 +4,10 @@ import type { OpenTodo } from "@/lib/plan/prompt";
 import { planRequestSchema } from "@/lib/plan/schema";
 import { createSupabaseServer } from "@/lib/supabase/server";
 
+// The AI call may take up to ~30 s (15 s timeout plus one retry); without this
+// a short default function limit on the host could cut it off.
+export const maxDuration = 60;
+
 /** POST /api/plan: returns an AI draft for a note. Never writes to the database. */
 export async function POST(request: Request) {
   const supabase = await createSupabaseServer();
