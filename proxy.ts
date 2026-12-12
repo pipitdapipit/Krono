@@ -18,9 +18,18 @@ export async function proxy(request: NextRequest) {
     },
   });
 
+  const { pathname, searchParams } = request.nextUrl;
+  // Supabase falls back to the Site URL (e.g. "/?code=...") when the link's
+  // redirect is not in its allow list; finish the sign-in there too.
+  if (searchParams.has("code") && !pathname.startsWith("/auth/")) {
+    const confirm = new URL("/auth/confirm", request.url);
+    confirm.searchParams.set("code", searchParams.get("code")!);
+    confirm.searchParams.set("next", "/");
+    return NextResponse.redirect(confirm);
+  }
+
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims);
-  const { pathname } = request.nextUrl;
   const isLogin = pathname === "/login";
   const isApi = pathname.startsWith("/api/");
   // Reachable without a session: requesting a reset link and landing from the email.

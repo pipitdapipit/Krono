@@ -22,11 +22,21 @@ export default function ForgotPasswordPage() {
     if (code && LINK_ERRORS[code]) setError(LINK_ERRORS[code]); // eslint-disable-line react-hooks/set-state-in-effect -- read URL once
   }, []);
 
+  useEffect(
+    // Stays mounted (hidden) after navigating away; start blank next time.
+    () => () => {
+      setEmail("");
+      setSentTo(null);
+      setError(null);
+    },
+    [],
+  );
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError(null);
-    const redirectTo = `${window.location.origin}/auth/confirm?next=/reset-password`;
+    const redirectTo = `${window.location.origin}/auth/confirm?flow=recovery&next=/reset-password`;
     const { error: sendError } = await getSupabase().auth.resetPasswordForEmail(email.trim(), { redirectTo });
     setBusy(false);
     if (sendError) {

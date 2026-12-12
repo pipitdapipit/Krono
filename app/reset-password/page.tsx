@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AuthFrame, FormMessage } from "@/components/AuthFrame";
+import { PasswordInput } from "@/components/PasswordInput";
 import { getSupabase } from "@/lib/supabase/client";
 
 const MIN_LENGTH = 6;
@@ -53,9 +54,7 @@ export default function ResetPasswordPage() {
           {error && <FormMessage kind="error">{error}</FormMessage>}
           <label className="block">
             <span className="mb-1 block text-sm text-paper-dim">Password baru</span>
-            <input
-              className="field"
-              type="password"
+            <PasswordInput
               autoComplete="new-password"
               minLength={MIN_LENGTH}
               required
@@ -66,9 +65,7 @@ export default function ResetPasswordPage() {
           </label>
           <label className="block">
             <span className="mb-1 block text-sm text-paper-dim">Ulangi password baru</span>
-            <input
-              className="field"
-              type="password"
+            <PasswordInput
               autoComplete="new-password"
               minLength={MIN_LENGTH}
               required

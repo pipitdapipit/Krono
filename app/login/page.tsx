@@ -2,11 +2,20 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AuthBackdrop } from "@/components/AuthBackdrop";
 import { IconLogo } from "@/components/icons";
 import { LoginDemo } from "@/components/LoginDemo";
+import { PasswordInput } from "@/components/PasswordInput";
 import { getSupabase } from "@/lib/supabase/client";
+
+const VERIFY_MESSAGES: Record<string, { kind: "error" | "info"; text: string }> = {
+  done: { kind: "info", text: "Email sudah terverifikasi. Silakan masuk." },
+  link: {
+    kind: "error",
+    text: "Link verifikasi tidak berlaku atau sudah kedaluwarsa. Coba masuk; kalau akun belum aktif, daftar ulang untuk mendapat link baru.",
+  },
+};
 
 export default function LoginPage() {
   const router = useRouter();
@@ -15,6 +24,31 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: "error" | "info"; text: string } | null>(null);
+
+  useEffect(() => {
+    // Set by /auth/confirm after a sign-up link; read without a Suspense boundary.
+    const status = new URLSearchParams(window.location.search).get("verify");
+    if (status && VERIFY_MESSAGES[status]) setMessage(VERIFY_MESSAGES[status]); // eslint-disable-line react-hooks/set-state-in-effect -- read URL once
+  }, []);
+
+  useEffect(
+    // The page stays mounted (hidden) after navigating away; empty the form
+    // so it is blank when the visitor comes back.
+    () => () => {
+      setEmail("");
+      setPassword("");
+      setMessage(null);
+      setMode("signin");
+    },
+    [],
+  );
+
+  function switchMode() {
+    setMode(mode === "signin" ? "signup" : "signin");
+    setEmail("");
+    setPassword("");
+    setMessage(null);
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -27,7 +61,7 @@ export default function LoginPage() {
         : await supabase.auth.signUp({
             email,
             password,
-            options: { emailRedirectTo: `${window.location.origin}/auth/confirm?next=/` },
+            options: { emailRedirectTo: `${window.location.origin}/auth/confirm?flow=signup&next=/` },
           });
     setBusy(false);
     if (error) {
@@ -35,8 +69,12 @@ export default function LoginPage() {
       return;
     }
     if (!data.session) {
-      setMessage({ kind: "info", text: "Akun dibuat. Cek email untuk konfirmasi, lalu masuk." });
+      setMessage({
+        kind: "info",
+        text: "Akun dibuat. Cek email dan klik link verifikasinya; Anda akan langsung masuk ke Krono.",
+      });
       setMode("signin");
+      setPassword("");
       return;
     }
     router.replace("/");
@@ -92,9 +130,7 @@ export default function LoginPage() {
                 </Link>
               )}
             </span>
-            <input
-              className="field"
-              type="password"
+            <PasswordInput
               autoComplete={mode === "signin" ? "current-password" : "new-password"}
               minLength={6}
               required
@@ -113,10 +149,7 @@ export default function LoginPage() {
           <button
             type="button"
             className="w-full text-center text-sm text-paper-faint hover:text-paper"
-            onClick={() => {
-              setMode(mode === "signin" ? "signup" : "signin");
-              setMessage(null);
-            }}
+            onClick={switchMode}
           >
             {mode === "signin" ? "Belum punya akun? Buat akun" : "Sudah punya akun? Masuk"}
           </button>
