@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { sessionOnly } from "@/lib/supabase/cookies";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
 /** Refreshes the Supabase session and sends signed-out visitors to /login. */
@@ -12,7 +13,7 @@ export async function proxy(request: NextRequest) {
       setAll: (toSet, headers) => {
         for (const { name, value } of toSet) request.cookies.set(name, value);
         response = NextResponse.next({ request });
-        for (const { name, value, options } of toSet) response.cookies.set(name, value, options);
+        for (const { name, value, options } of toSet) response.cookies.set(name, value, sessionOnly(options));
         for (const [key, value] of Object.entries(headers ?? {})) response.headers.set(key, value);
       },
     },
