@@ -1,17 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { sessionOnly } from "./cookies";
+import { authCookieOptions } from "./cookies";
 
-describe("sessionOnly", () => {
-  it("drops the lifetime so the cookie ends with the browser session", () => {
-    const out = sessionOnly({ path: "/", sameSite: "lax", maxAge: 400 * 24 * 3600, expires: new Date(0) });
-    expect(out).toEqual({ path: "/", sameSite: "lax" });
+const long = { path: "/", sameSite: "lax" as const, maxAge: 400 * 24 * 3600, expires: new Date(0) };
+
+describe("authCookieOptions", () => {
+  it("drops the lifetime when not remembered, so the cookie ends with the browser session", () => {
+    expect(authCookieOptions(long, false)).toEqual({ path: "/", sameSite: "lax" });
+  });
+
+  it("keeps the lifetime when the user asked to be remembered", () => {
+    expect(authCookieOptions(long, true)).toEqual(long);
   });
 
   it("keeps deletions intact", () => {
-    expect(sessionOnly({ path: "/", maxAge: 0 })).toEqual({ path: "/", maxAge: 0 });
+    expect(authCookieOptions({ path: "/", maxAge: 0 }, false)).toEqual({ path: "/", maxAge: 0 });
   });
 
   it("passes undefined through", () => {
-    expect(sessionOnly(undefined)).toBeUndefined();
+    expect(authCookieOptions(undefined, false)).toBeUndefined();
   });
 });

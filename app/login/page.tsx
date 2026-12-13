@@ -7,7 +7,7 @@ import { AuthBackdrop } from "@/components/AuthBackdrop";
 import { IconLogo } from "@/components/icons";
 import { LoginDemo } from "@/components/LoginDemo";
 import { PasswordInput } from "@/components/PasswordInput";
-import { getSupabase } from "@/lib/supabase/client";
+import { getSupabase, setRememberMe } from "@/lib/supabase/client";
 
 const VERIFY_MESSAGES: Record<string, { kind: "error" | "info"; text: string }> = {
   done: { kind: "info", text: "Email sudah terverifikasi. Silakan masuk." },
@@ -22,6 +22,7 @@ export default function LoginPage() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: "error" | "info"; text: string } | null>(null);
 
@@ -39,6 +40,7 @@ export default function LoginPage() {
       setPassword("");
       setMessage(null);
       setMode("signin");
+      setRemember(false);
     },
     [],
   );
@@ -54,6 +56,8 @@ export default function LoginPage() {
     e.preventDefault();
     setBusy(true);
     setMessage(null);
+    // Before signing in, so the session cookies are written with the right lifetime.
+    setRememberMe(remember);
     const supabase = getSupabase();
     const { data, error } =
       mode === "signin"
@@ -137,6 +141,19 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
+          </label>
+          <label
+            className="flex cursor-pointer items-center gap-2 text-sm text-paper-dim"
+            title="Tetap masuk setelah browser ditutup. Jangan dicentang di komputer bersama."
+          >
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+              className="size-4 shrink-0 cursor-pointer rounded accent-accent"
+            />
+            <span className="whitespace-nowrap">Ingat saya</span>
+            <span className="truncate text-xs text-paper-faint">tetap masuk di perangkat ini</span>
           </label>
           {message && (
             <p role={message.kind === "error" ? "alert" : "status"} className={message.kind === "error" ? "text-sm text-danger" : "text-sm text-accent"}>

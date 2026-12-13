@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { emit, OPEN_CAPTURE } from "@/lib/events";
-import { getSupabase } from "@/lib/supabase/client";
+import { getSupabase, setRememberMe } from "@/lib/supabase/client";
 import { IconArchive, IconLogo, IconTag, IconLogout, IconMeeting, IconSparkle, IconTasks } from "./icons";
 
 export type NavKey = "tasks" | "archive" | "categories" | "none";
@@ -21,6 +21,7 @@ export function AppShell({ active, children }: { active: NavKey; children: React
 
   async function signOut() {
     await getSupabase().auth.signOut();
+    setRememberMe(false);
     router.replace("/login");
     router.refresh();
   }
